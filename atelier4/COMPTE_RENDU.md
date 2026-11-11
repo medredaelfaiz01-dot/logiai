@@ -166,4 +166,63 @@ Cette information est sensible et ne doit pas apparaître dans une capture d'éc
 
 **2. Pourquoi la clé n'est-elle ni dans le code ni dans Git ?**
 
-Pour éviter de divulguer des informations secrètes. Les clés sont plac
+Pour éviter de divulguer des informations secrètes. 
+
+# Atelier 5 : Conteneurisation et déploiement avec Docker
+
+## 1. Objectif
+
+L'objectif de cet atelier est de conteneuriser l'application LogiAI et de faciliter son déploiement avec Docker et Docker Compose.
+
+## 2. Architecture Docker
+
+L'application est organisée en deux services :
+
+- **API :** application FastAPI exécutée avec Uvicorn dans une image basée sur `python:3.11-slim`.
+- **Web :** interface HTML servie par Nginx dans une image basée sur `nginx:alpine`.
+
+Nginx joue également le rôle de reverse proxy et transmet les requêtes `/api/` au service API.
+
+Docker Compose orchestre les deux services sur un réseau commun. L'interface Web est accessible sur le port `8080` de la machine hôte.
+
+## 3. Construction et déploiement
+
+Les images Docker ont été construites avec succès :
+
+- `logiai:1.0` pour l'API.
+- `logiai-web:1.0` pour l'interface Web.
+
+Le déploiement a été effectué avec `docker compose up -d --build`.
+
+Un healthcheck vérifie la disponibilité de l'API avant le démarrage du service Web.
+
+Les dossiers `models/` et `data/` sont montés dans le conteneur API afin de conserver les modèles et les données lors du remplacement des conteneurs.
+
+Le fichier `.env` est exclu de l'image et utilisé pour transmettre les variables d'environnement au service API.
+
+## 4. Vérifications et tests
+
+Les vérifications suivantes ont été réalisées :
+
+| Vérification | Résultat |
+|---|---|
+| Construction de l'image API | Réussie |
+| Construction de l'image Web | Réussie |
+| Démarrage Docker Compose | Réussi |
+| État de santé de l'API | Healthy |
+| Accès à l'interface Web | HTTP 200 OK |
+| Accès à `/api/health` via Nginx | Réussi |
+| Prédiction via `/api/v1/predict` | Réussie |
+| Montage des volumes `data/` et `models/` | Confirmé |
+| Arrêt et redémarrage des services | Réussis |
+
+La prédiction de test a retourné les résultats suivants :
+
+- Probabilité de retard : `0.732`.
+- Alerte : `True`.
+- Seuil : `0.4`.
+- Version du modèle : `1.0`.
+
+## 5. Conclusion
+
+La conteneurisation de LogiAI avec Docker et Docker Compose a été réalisée et validée. Cette architecture sépare l'API de l'interface Web, facilite le déploiement et permet de conserver les données et les modèles grâce aux volumes Docker.
